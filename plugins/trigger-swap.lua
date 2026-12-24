@@ -22,15 +22,22 @@ plugin.description =
 function plugin.on_frame(data, settings)
 	if settings.triggerfile then
 		foundfile = false
+		rom = ""
 		local fn, err = io.open(settings.triggerfile, 'r')
-		if fn ~= nil then 
+		if fn ~= nil then
+			rom = fn:read("*all")
+			rom = rom:match("^%s*(.-)%s*$")
 			foundfile = true
 			fn:close()
 		end
 		
 		if foundfile then
 			os.remove(settings.triggerfile)
-			swap_game_delay(1)
+			if rom == "" then
+				swap_game_delay(1)
+			else
+				swap_game(rom)
+			end
 		end
 	end
 end
